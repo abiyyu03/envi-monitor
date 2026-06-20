@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ruangan Saya</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css" />
+  <link rel="stylesheet" href="index.css" />
+</head>
+<body>
+
+<div class="phone">
+  <div class="sbar">
+    <span id="clk">09:41</span>
+    <div class="sbar-icons">
+      <i class="ti ti-wifi"></i>
+      <i class="ti ti-battery-2"></i>
+    </div>
+  </div>
+
+  <div class="screen">
+    <div class="page-title">Ruangan Saya</div>
+    <div class="page-sub">
+      <span class="live-dot"></span>
+      <span>Sensor aktif · diperbarui baru saja</span>
+    </div>
+
+    <div class="main-card">
+      <div class="main-label"><i class="ti ti-temperature"></i>Suhu</div>
+      <div><span class="main-val" id="temp">0</span><span class="main-unit">°C</span></div>
+      <div class="main-note" id="tempNote">Terasa nyaman untuk beraktivitas</div>
+    </div>
+
+    <div class="row2">
+      <div class="small-card sc-hum">
+        <div class="sc-label hum-lbl"><i class="ti ti-droplet"></i>Humidity</div>
+        <div><span class="sc-val hum-val" id="hum">0</span><span class="sc-unit hum-val">%</span></div>
+        <div class="sc-note hum-note" id="humNote">Normal</div>
+      </div>
+      <div class="small-card sc-aqi">
+        <div class="sc-label aqi-lbl"><i class="ti ti-leaf"></i>Udara</div>
+        <div><span class="sc-val aqi-val" id="aqi" style="font-size:22px;">0</span><span class="sc-unit aqi-val"> ppm</span></div>
+        <div class="sc-note aqi-note" id="aqiNote">Sedang</div>
+      </div>
+    </div>
+
+    <div class="status-card">
+      <div class="status-icon si-good" id="stIcon"><i class="ti ti-mood-happy"></i></div>
+      <div>
+        <div class="status-title" id="stTitle">Kondisi Ruangan Baik</div>
+        <div class="status-text" id="stDesc">Semua parameter dalam batas normal.</div>
+      </div>
+    </div>
+
+    <div class="nav">
+      <div class="ni on">
+        <i class="ti ti-home"></i>
+        <span>Beranda</span>
+        <div class="ni-dot"></div>
+      </div>
+      <div class="ni">
+        <i class="ti ti-chart-line"></i>
+        <span>Riwayat</span>
+      </div>
+      <div class="ni">
+        <i class="ti ti-bell"></i>
+        <span>Notifikasi</span>
+      </div>
+      <div class="ni">
+        <i class="ti ti-settings"></i>
+        <span>Pengaturan</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="envi-monitor.js"></script>
+</body>
+</html>

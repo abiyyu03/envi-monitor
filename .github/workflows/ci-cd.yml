@@ -55,6 +55,10 @@ jobs:
             : "${CONTAINER:?secret CONTAINER_NAME is not set}"
             : "${RUN_OPTS:?secret DOCKER_RUN_OPTS is not set}"
 
+            # Tanda kutip mencegah ~ di-expand shell, jadi di-expand manual.
+            case "$APP_DIR" in "~"|"~/"*) APP_DIR="$HOME${APP_DIR#\~}" ;; esac
+            [ -d "$APP_DIR/.git" ] || { echo "APP_DIR '$APP_DIR' bukan git clone di server (cek secret APP_DIR)"; exit 1; }
+
             cd "$APP_DIR"
 
             git fetch origin main

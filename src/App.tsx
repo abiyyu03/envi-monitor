@@ -1,22 +1,31 @@
 import { BottomNav } from "./components/BottomNav";
+import { describeHealth, hasReading, lastSeenText } from "./health";
 import { useClock } from "./hooks/useClock";
 import { useSensors } from "./hooks/useSensors";
-import { LEVEL_VIEW, aqiNote, humNote, roomLevel, tempNote } from "./status";
+import { aqiNote, humNote, tempNote } from "./status";
+
+const DASH = "--";
 
 export function App() {
   const clock = useClock();
-  const { data, error } = useSensors();
+  const { data, phase } = useSensors();
 
-  const t = data?.temperature ?? 0;
-  const h = data?.humidity ?? 0;
-  const ppm = data ? Math.round(data.air_quality_ppm) : 0;
-  const level = LEVEL_VIEW[roomLevel(t, h, ppm)];
+  const health = describeHealth(phase, data);
+  const reading = hasReading(data) ? data : null;
 
-  const subtitle = error
-    ? "Gagal memuat data sensor"
-    : data
-      ? "Sensor aktif · diperbarui " + new Date(data.updated_at).toLocaleTimeString("id-ID")
-      : "Sensor aktif · diperbarui baru saja";
+  const t = reading?.temperature;
+  const h = reading?.humidity;
+  const ppm = reading ? Math.round(reading.air_quality_ppm) : undefined;
+
+  // Nilai yang tidak live tetap tampil (abu-abu) bila pernah ada pembacaan; catatan saran disembunyikan.
+  const note = (live: string | undefined) =>
+    !reading ? "Belum ada pembacaan" : health.live ? live : "Nilai terakhir, bukan data live";
+
+  const subtitle = health.live && reading
+    ? "Sensor aktif · diperbarui " + new Date(reading.updated_at).toLocaleTimeString("id-ID")
+    : health.badge;
+
+  const showLastSeen = !health.live && phase === "ok";
 
   return (
     <div className="phone">
@@ -28,11 +37,11 @@ export function App() {
         </div>
       </div>
 
-      <div className="screen">
+      <div className={`screen${health.live ? "" : " stale"}`}>
         <div className="page-title">Ruangan Saya</div>
         <div className="page-sub">
-          <span className="live-dot"></span>
-          <span>{subtitle}</span>
+          <span className={`live-dot dot-${health.tone}${health.live ? " live" : ""}`}></span>
+          <span className={`badge badge-${health.tone}`}>{subtitle}</span>
         </div>
 
         <div className="main-card">
@@ -40,10 +49,10 @@ export function App() {
             <i className="ti ti-temperature"></i>Suhu
           </div>
           <div>
-            <span className="main-val">{t}</span>
+            <span className="main-val">{t ?? DASH}</span>
             <span className="main-unit">°C</span>
           </div>
-          <div className="main-note">{tempNote(t)}</div>
+          <div className="main-note">{note(t === undefined ? undefined : tempNote(t))}</div>
         </div>
 
         <div className="row2">
@@ -52,10 +61,10 @@ export function App() {
               <i className="ti ti-droplet"></i>Humidity
             </div>
             <div>
-              <span className="sc-val hum-val">{h}</span>
+              <span className="sc-val hum-val">{h ?? DASH}</span>
               <span className="sc-unit hum-val">%</span>
             </div>
-            <div className="sc-note hum-note">{humNote(h)}</div>
+            <div className="sc-note hum-note">{note(h === undefined ? undefined : humNote(h))}</div>
           </div>
           <div className="small-card sc-aqi">
             <div className="sc-label aqi-lbl">
@@ -63,21 +72,22 @@ export function App() {
             </div>
             <div>
               <span className="sc-val aqi-val" style={{ fontSize: 22 }}>
-                {ppm.toLocaleString("id-ID")}
+                {ppm === undefined ? DASH : ppm.toLocaleString("id-ID")}
               </span>
               <span className="sc-unit aqi-val"> ppm</span>
             </div>
-            <div className="sc-note aqi-note">{aqiNote(ppm)}</div>
+            <div className="sc-note aqi-note">{note(ppm === undefined ? undefined : aqiNote(ppm))}</div>
           </div>
         </div>
 
         <div className="status-card">
-          <div className={`status-icon si-${roomLevel(t, h, ppm)}`}>
-            <i className={`ti ${level.icon}`}></i>
+          <div className={`status-icon si-${health.tone}`}>
+            <i className={`ti ${health.icon}`}></i>
           </div>
           <div>
-            <div className="status-title">{level.title}</div>
-            <div className="status-text">{level.desc}</div>
+            <div className="status-title">{health.title}</div>
+            <div className="status-text">{health.desc}</div>
+            {showLastSeen && <div className="status-text last-seen">{lastSeenText(data?.last_seen)}</div>}
           </div>
         </div>
 

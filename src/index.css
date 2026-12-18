@@ -71,10 +71,19 @@ body {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #639922;
+  background: #aaa;
   display: inline-block;
-  animation: blink 2s infinite;
+  flex-shrink: 0;
 }
+
+.live-dot.live { animation: blink 2s infinite; }
+.dot-good { background: #639922; }
+.dot-warn { background: #D99A1E; }
+.dot-bad  { background: #A32D2D; }
+.dot-off  { background: #aaa; }
+
+.badge-warn { color: #854F0B; font-weight: 600; }
+.badge-bad  { color: #A32D2D; font-weight: 600; }
 
 @keyframes blink {
   0%, 100% { opacity: 1; }
@@ -205,6 +214,17 @@ body {
 .si-good { background: #EAF3DE; color: #3B6D11; }
 .si-warn { background: #FAEEDA; color: #854F0B; }
 .si-bad  { background: #FCEBEB; color: #A32D2D; }
+.si-off  { background: #eee; color: #888; }
+
+.last-seen { margin-top: 2px; font-size: 12px; }
+
+/* Nilai tidak live: abu-abu supaya tidak terbaca seperti data segar */
+.screen.stale .main-card,
+.screen.stale .small-card {
+  background: #f0f0f0;
+  filter: grayscale(1);
+  opacity: 0.7;
+}
 
 .status-title {
   font-size: 14px;

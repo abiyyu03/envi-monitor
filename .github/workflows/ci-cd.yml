@@ -54,7 +54,6 @@ jobs:
             : "${APP_DIR:?secret APP_DIR is not set}"
             : "${CONTAINER:?secret CONTAINER_NAME is not set}"
             : "${RUN_OPTS:?secret DOCKER_RUN_OPTS is not set}"
-            : "${HEALTH_URL:?secret HEALTH_URL is not set}"
 
             cd "$APP_DIR"
 
@@ -66,8 +65,14 @@ jobs:
             sudo docker rm -f "$CONTAINER" 2>/dev/null || true
             sudo docker run -d --name "$CONTAINER" --restart unless-stopped $RUN_OPTS "$CONTAINER"
 
+            # HEALTH_URL opsional: tanpa itu, cukup pastikan container tetap berjalan.
             for i in $(seq 1 15); do
-              if curl -fsS "$HEALTH_URL" >/dev/null; then
+              if [ -n "$HEALTH_URL" ]; then
+                curl -fsS "$HEALTH_URL" >/dev/null && ok=1 || ok=0
+              else
+                [ "$(sudo docker inspect -f '{{.State.Running}}' "$CONTAINER")" = "true" ] && [ "$i" -ge 3 ] && ok=1 || ok=0
+              fi
+              if [ "$ok" = 1 ]; then
                 echo "Deploy OK"
                 sudo docker image prune -f
                 exit 0

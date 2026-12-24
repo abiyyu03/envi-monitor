@@ -2,6 +2,7 @@ import { BottomNav } from "./components/BottomNav";
 import { describeHealth, hasReading, lastSeenText } from "./health";
 import { useClock } from "./hooks/useClock";
 import { useSensors } from "./hooks/useSensors";
+import { useTheme } from "./hooks/useTheme";
 import { aqiNote, humNote, tempNote } from "./status";
 
 const DASH = "--";
@@ -9,6 +10,7 @@ const DASH = "--";
 export function App() {
   const clock = useClock();
   const { data, phase } = useSensors();
+  const { theme, toggle } = useTheme();
 
   const health = describeHealth(phase, data);
   const reading = hasReading(data) ? data : null;
@@ -38,7 +40,18 @@ export function App() {
       </div>
 
       <div className={`screen${health.live ? "" : " stale"}`}>
-        <div className="page-title">Ruangan Saya</div>
+        <div className="title-row">
+          <div className="page-title">Ruangan Saya</div>
+          <button
+            type="button"
+            className="theme-btn"
+            onClick={toggle}
+            aria-label={theme === "dark" ? "Ganti ke mode terang" : "Ganti ke mode gelap"}
+            title={theme === "dark" ? "Mode terang" : "Mode gelap"}
+          >
+            <i className={`ti ${theme === "dark" ? "ti-sun" : "ti-moon"}`}></i>
+          </button>
+        </div>
         <div className="page-sub">
           <span className={`live-dot dot-${health.tone}${health.live ? " live" : ""}`}></span>
           <span className={`badge badge-${health.tone}`}>{subtitle}</span>

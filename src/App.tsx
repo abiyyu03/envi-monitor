@@ -3,9 +3,11 @@ import { describeHealth, hasReading, lastSeenText } from "./health";
 import { useClock } from "./hooks/useClock";
 import { useSensors } from "./hooks/useSensors";
 import { useTheme } from "./hooks/useTheme";
-import { aqiNote, humNote, tempNote } from "./status";
+import { aqiNote, dewNote, humNote, tempNote } from "./status";
 
 const DASH = "--";
+const fmt = (v: number | undefined) =>
+  v === undefined ? DASH : v.toLocaleString("id-ID", { maximumFractionDigits: 1 });
 
 export function App() {
   const clock = useClock();
@@ -15,13 +17,19 @@ export function App() {
   const health = describeHealth(phase, data);
   const reading = hasReading(data) ? data : null;
 
-  const t = reading?.temperature;
-  const h = reading?.humidity;
-  const ppm = reading ? Math.round(reading.air_quality_ppm) : undefined;
+  // null (gagal dibaca) dan undefined (backend lama) sama-sama tampil sebagai "--"
+  const t = reading?.temperature ?? undefined;
+  const h = reading?.humidity ?? undefined;
+  const ppm = reading?.air_quality_ppm == null ? undefined : Math.round(reading.air_quality_ppm);
+  const dp = reading?.dew_point ?? undefined;
+  const ah = reading?.absolute_humidity ?? undefined;
 
   // Nilai yang tidak live tetap tampil (abu-abu) bila pernah ada pembacaan; catatan saran disembunyikan.
-  const note = (live: string | undefined) =>
-    !reading ? "Belum ada pembacaan" : health.live ? live : "Nilai terakhir, bukan data live";
+  const note = <T,>(v: T | undefined, live: (v: T) => string) =>
+    !reading ? "Belum ada pembacaan"
+    : v === undefined ? "Gagal dibaca"
+    : health.live ? live(v)
+    : "Nilai terakhir, bukan data live";
 
   const subtitle = health.live && reading
     ? "Sensor aktif · diperbarui " + new Date(reading.updated_at).toLocaleTimeString("id-ID")
@@ -62,10 +70,10 @@ export function App() {
             <i className="ti ti-temperature"></i>Suhu
           </div>
           <div>
-            <span className="main-val">{t ?? DASH}</span>
+            <span className="main-val">{fmt(t)}</span>
             <span className="main-unit">°C</span>
           </div>
-          <div className="main-note">{note(t === undefined ? undefined : tempNote(t))}</div>
+          <div className="main-note">{note(t, tempNote)}</div>
         </div>
 
         <div className="row2">
@@ -74,10 +82,10 @@ export function App() {
               <i className="ti ti-droplet"></i>Humidity
             </div>
             <div>
-              <span className="sc-val hum-val">{h ?? DASH}</span>
+              <span className="sc-val hum-val">{fmt(h)}</span>
               <span className="sc-unit hum-val">%</span>
             </div>
-            <div className="sc-note hum-note">{note(h === undefined ? undefined : humNote(h))}</div>
+            <div className="sc-note hum-note">{note(h, humNote)}</div>
           </div>
           <div className="small-card sc-aqi">
             <div className="sc-label aqi-lbl">
@@ -89,7 +97,30 @@ export function App() {
               </span>
               <span className="sc-unit aqi-val"> ppm</span>
             </div>
-            <div className="sc-note aqi-note">{note(ppm === undefined ? undefined : aqiNote(ppm))}</div>
+            <div className="sc-note aqi-note">{note(ppm, aqiNote)}</div>
+          </div>
+        </div>
+
+        <div className="row2">
+          <div className="small-card sc-extra">
+            <div className="sc-label extra-lbl">
+              <i className="ti ti-droplets"></i>Titik Embun
+            </div>
+            <div>
+              <span className="sc-val extra-val" style={{ fontSize: 22 }}>{fmt(dp)}</span>
+              <span className="sc-unit extra-val">°C</span>
+            </div>
+            <div className="sc-note extra-note">{note(dp, dewNote)}</div>
+          </div>
+          <div className="small-card sc-extra">
+            <div className="sc-label extra-lbl">
+              <i className="ti ti-cloud"></i>Kelembapan Abs.
+            </div>
+            <div>
+              <span className="sc-val extra-val" style={{ fontSize: 22 }}>{fmt(ah)}</span>
+              <span className="sc-unit extra-val"> g/m³</span>
+            </div>
+            <div className="sc-note extra-note">{note(ah, () => "Uap air per m³ udara")}</div>
           </div>
         </div>
 

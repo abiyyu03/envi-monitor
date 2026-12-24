@@ -35,7 +35,8 @@ export function describeHealth(phase: Phase, data: SensorData | null): Health {
 
   switch (data.status) {
     case "online": {
-      const tone = roomLevel(data.temperature, data.humidity, Math.round(data.air_quality_ppm));
+      const ppm = data.air_quality_ppm === null ? null : Math.round(data.air_quality_ppm);
+      const tone = roomLevel(data.temperature, data.humidity, ppm);
       return { tone, badge: "Online", ...LEVEL_VIEW[tone], live: true };
     }
     case "fault":

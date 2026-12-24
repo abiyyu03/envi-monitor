@@ -15,9 +15,19 @@ export const aqiNote = (ppm: number) =>
   : ppm < 15000 ? "Kurang Baik"
   : "Tidak Sehat";
 
-export const roomLevel = (t: number, h: number, ppm: number): Level => {
-  if (t > 32 || ppm > 15000 || h > 80) return "bad";
-  if (t > 29 || ppm > 5000 || h > 70) return "warn";
+// Titik embun lebih mencerminkan rasa gerah daripada RH saja
+export const dewNote = (dp: number) =>
+  dp < 10 ? "Udara kering"
+  : dp < 16 ? "Nyaman"
+  : dp < 19 ? "Mulai terasa lembap"
+  : dp < 22 ? "Gerah"
+  : "Sangat gerah";
+
+// Nilai null (gagal dibaca) dilewati, tidak dianggap 0
+export const roomLevel = (t: number | null, h: number | null, ppm: number | null): Level => {
+  const over = (v: number | null, max: number) => v !== null && v > max;
+  if (over(t, 32) || over(ppm, 15000) || over(h, 80)) return "bad";
+  if (over(t, 29) || over(ppm, 5000) || over(h, 70)) return "warn";
   return "good";
 };
 

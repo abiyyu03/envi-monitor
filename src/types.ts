@@ -1,9 +1,14 @@
 export type SensorStatus = "online" | "fault" | "offline";
 
 export interface SensorData {
-  temperature: number;
-  humidity: number;
-  air_quality_ppm: number;
+  /** null = sensor gagal membaca nilai ini (status biasanya "fault"). */
+  temperature: number | null;
+  humidity: number | null;
+  air_quality_ppm: number | null;
+  /** Titik embun (°C), dihitung backend dari suhu + RH; null jika salah satunya null. Opsional untuk backend lama. */
+  dew_point?: number | null;
+  /** Kelembapan absolut (g/m³), dihitung dari suhu + RH; null jika salah satunya null. Opsional untuk backend lama. */
+  absolute_humidity?: number | null;
   /** Waktu pembacaan valid terakhir. "0001-01-01T00:00:00Z" = belum pernah ada. */
   updated_at: string;
   /** Status sensor (teks). Bukan kode HTTP di level atas respons. */

@@ -294,6 +294,12 @@ body {
 .hum-note { color: var(--good-fg); }
 .aqi-note { color: var(--warn-fg); }
 
+/* Nilai turunan (dihitung dari suhu + RH): netral supaya tidak bersaing dengan data mentah */
+.sc-extra { background: var(--surface); }
+.extra-lbl,
+.extra-note { color: var(--text-muted); }
+.extra-val { color: var(--text); }
+
 /* ── Status card ── */
 .status-card {
   border-radius: 16px;

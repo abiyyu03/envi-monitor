@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
+import { API_BASE } from "../api";
 import type { Phase, SensorData, SensorResponse } from "../types";
 
-const API_URL = "https://api-envimonitor.abiyyucakra.my.id/sensors";
+const API_URL = `${API_BASE}/sensors`;
 const REFRESH_MS = 5000;
 
 export function useSensors() {

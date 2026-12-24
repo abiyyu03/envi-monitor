@@ -30,3 +30,35 @@ export type Tone = Level | "off";
 
 /** Kondisi pengambilan data dari server (terpisah dari status sensor). */
 export type Phase = "loading" | "ok" | "empty" | "server_error";
+
+/** Envelope semua response API. */
+export interface ApiResponse<T> {
+  message: string;
+  status: number;
+  data: T;
+  error?: string | null;
+}
+
+/** Satu baris log. Mode mentah punya id; mode bucket (interval) tidak, dan samples = total pesan di bucket. */
+export interface SensorLog {
+  id?: number;
+  recorded_at: string;
+  temperature: number | null;
+  humidity: number | null;
+  air_quality_ppm: number | null;
+  dew_point: number | null;
+  absolute_humidity: number | null;
+  samples: number;
+  /** Teks fault bila ada pembacaan gagal di baris/bucket ini. */
+  fault: string | null;
+}
+
+export interface LogsPage {
+  from: string;
+  to: string;
+  /** null = baris mentah; angka = lebar bucket rata-rata. */
+  interval_seconds: number | null;
+  /** Selalu array, [] bila kosong. */
+  logs: SensorLog[];
+  pagination: { page: number; page_size: number; total_items: number; total_pages: number };
+}

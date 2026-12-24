@@ -39,6 +39,8 @@
   --bad-bg: #FCEBEB;
   --bad-fg: #A32D2D;
 
+  --dew-fg: #6E56CF;
+
   --dot-good: #639922;
   --dot-warn: #D99A1E;
   --dot-bad: #A32D2D;
@@ -78,6 +80,8 @@
 
   --bad-bg: #351a1a;
   --bad-fg: #f08a8a;
+
+  --dew-fg: #a594f9;
 
   --dot-good: #7fb83a;
   --dot-warn: #e0a83a;
@@ -333,8 +337,8 @@ body {
 .last-seen { margin-top: 2px; font-size: 12px; }
 
 /* Nilai tidak live: abu-abu supaya tidak terbaca seperti data segar */
-.screen.stale .main-card,
-.screen.stale .small-card {
+.stale .main-card,
+.stale .small-card {
   background: var(--surface-stale);
   filter: grayscale(1);
   opacity: 0.7;
@@ -362,6 +366,9 @@ body {
 }
 
 .ni {
+  background: none;
+  border: none;
+  font: inherit;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -371,6 +378,8 @@ body {
   cursor: pointer;
   user-select: none;
 }
+
+.ni:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
 
 .ni.on {
   color: var(--accent);
@@ -385,4 +394,198 @@ body {
   height: 4px;
   border-radius: 50%;
   background: var(--accent);
+}
+
+.placeholder {
+  font-size: 13px;
+  color: var(--text-muted);
+  padding: 40px 0;
+  text-align: center;
+}
+
+/* ── Riwayat ── */
+.chips {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 8px;
+  flex-wrap: wrap;
+}
+
+.chip {
+  border: none;
+  font: inherit;
+  font-size: 12px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.chip.on {
+  background: var(--text);
+  color: var(--phone-bg);
+  font-weight: 600;
+}
+
+.chip:focus-visible,
+.more-btn:focus-visible,
+.chart:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.hist-card {
+  margin: 8px 0 18px;
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.stat-val {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+}
+
+.stat-lbl {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.chart {
+  position: relative;
+  touch-action: pan-y;
+  border-radius: 8px;
+}
+
+.chart svg { display: block; overflow: visible; }
+
+.chart-grid { stroke: var(--divider); stroke-width: 1; }
+.chart-axis { fill: var(--text-muted); font-size: 10px; }
+.chart-cross { stroke: var(--text-faint); stroke-width: 1; }
+.chart-dot { stroke: var(--phone-bg); stroke-width: 2; }
+.chart-fault { fill: var(--dot-warn); }
+
+.chart-tip {
+  position: absolute;
+  bottom: calc(100% - 4px);
+  pointer-events: none;
+  background: var(--phone-bg);
+  border: 1px solid var(--phone-border);
+  box-shadow: 0 4px 14px var(--phone-shadow);
+  border-radius: 10px;
+  padding: 7px 10px;
+  white-space: nowrap;
+  z-index: 2;
+}
+
+.tip-val {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tip-key {
+  width: 10px;
+  height: 2px;
+  border-radius: 1px;
+}
+
+.tip-time { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+.tip-fault,
+.log-fault {
+  font-size: 11px;
+  color: var(--warn-fg);
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 3px;
+}
+
+.chart-empty {
+  font-size: 13px;
+  color: var(--text-muted);
+  padding: 28px 0;
+  text-align: center;
+}
+
+.hist-note {
+  font-size: 11px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.fault-dot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--dot-warn);
+  flex-shrink: 0;
+}
+
+.fault-ico { color: var(--warn-fg); margin-left: 4px; }
+
+.hist-table { margin-top: 10px; font-size: 12px; color: var(--text-muted); }
+.hist-table summary { cursor: pointer; }
+
+.hist-table table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.hist-table th,
+.hist-table td {
+  text-align: left;
+  padding: 4px 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.hist-table td { color: var(--text); }
+.hist-table th { font-weight: 600; }
+
+.section-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 6px;
+}
+
+.log-list { list-style: none; }
+
+.log-row {
+  padding: 9px 0;
+  border-bottom: 1px solid var(--divider);
+}
+
+.log-time { font-size: 11px; color: var(--text-muted); }
+
+.log-vals {
+  font-size: 13px;
+  color: var(--text);
+  margin-top: 2px;
+  font-variant-numeric: tabular-nums;
+}
+
+.more-btn {
+  width: 100%;
+  margin: 10px 0 14px;
+  padding: 9px;
+  border: none;
+  border-radius: 10px;
+  font: inherit;
+  font-size: 13px;
+  background: var(--surface);
+  color: var(--text);
+  cursor: pointer;
 }

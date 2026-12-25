@@ -128,26 +128,34 @@ function Stat({ label, value }: { label: string; value: string }) {
 }
 
 function RecentLogs() {
-  const { logs, loading, error, hasMore, loadMore } = useRecentLogs();
+  const { logs, page, totalPages, loading, error, goTo } = useRecentLogs();
 
   return (
     <section className="logs">
       <h2 className="section-title">Log terbaru</h2>
-      {logs.length === 0 && !loading && (
-        <div className="chart-empty">{error ? "Gagal memuat log." : "Belum ada log."}</div>
+      {logs.length === 0 ? (
+        <div className="chart-empty">{loading ? "Memuat…" : error ? "Gagal memuat log." : "Belum ada log."}</div>
+      ) : (
+        <ul className={`log-list${loading ? " loading" : ""}`} aria-busy={loading}>
+          {logs.map((l) => (
+            <LogRow key={l.id ?? l.recorded_at} log={l} />
+          ))}
+        </ul>
       )}
-      <ul className="log-list">
-        {logs.map((l) => (
-          <LogRow key={l.id ?? l.recorded_at} log={l} />
-        ))}
-      </ul>
-      {loading && <div className="chart-empty">Memuat…</div>}
-      {!loading && hasMore && (
-        <button type="button" className="more-btn" onClick={loadMore}>
-          Muat lagi
-        </button>
+      {error && logs.length > 0 && <div className="hist-note">Gagal memuat halaman ini, menampilkan halaman sebelumnya.</div>}
+      {totalPages > 1 && (
+        <div className="pager">
+          <button type="button" className="pager-btn" disabled={loading || page <= 1} onClick={() => goTo(page - 1)} aria-label="Halaman sebelumnya">
+            <i className="ti ti-chevron-left"></i>
+          </button>
+          <span className="pager-info">
+            Hal {page.toLocaleString("id-ID")} / {totalPages.toLocaleString("id-ID")}
+          </span>
+          <button type="button" className="pager-btn" disabled={loading || page >= totalPages} onClick={() => goTo(page + 1)} aria-label="Halaman berikutnya">
+            <i className="ti ti-chevron-right"></i>
+          </button>
+        </div>
       )}
-      {!loading && error && logs.length > 0 && <div className="hist-note">Gagal memuat halaman berikutnya.</div>}
     </section>
   );
 }

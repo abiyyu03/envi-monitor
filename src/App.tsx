@@ -19,7 +19,8 @@ export function App() {
         </div>
       </div>
 
-      <div className="screen">
+      {/* key: ganti tab = posisi scroll kembali ke atas */}
+      <div className="screen" key={tab}>
         {tab === 0 ? (
           <HomeScreen />
         ) : tab === 1 ? (
@@ -30,8 +31,9 @@ export function App() {
             <div className="placeholder">Belum tersedia.</div>
           </>
         )}
-        <BottomNav active={tab} onChange={setTab} />
       </div>
+
+      <BottomNav active={tab} onChange={setTab} />
     </div>
   );
 }

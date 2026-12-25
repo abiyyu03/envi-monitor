@@ -56,8 +56,8 @@ export function useLogBuckets(range: Range) {
   return { page, error, loading: !page && !error };
 }
 
-/** Log mentah terbaru, bertahap per halaman ("Muat lagi"). */
-export function useRecentLogs(pageSize = 20) {
+/** Log mentah terbaru, satu halaman berukuran tetap; halaman sebelumnya tetap tampil selama halaman baru dimuat. */
+export function useRecentLogs(pageSize = 10) {
   const [logs, setLogs] = useState<SensorLog[]>([]);
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(0);
@@ -69,12 +69,7 @@ export function useRecentLogs(pageSize = 20) {
     setLoading(true);
     getLogs({ page, page_size: pageSize, order: "desc" }, ctrl.signal)
       .then((p) => {
-        // Log baru bisa masuk di antara halaman sehingga baris bergeser; buang id ganda.
-        setLogs((prev) => {
-          const base = page === 1 ? [] : prev;
-          const seen = new Set(base.map((l) => l.id));
-          return [...base, ...p.logs.filter((l) => !seen.has(l.id))];
-        });
+        setLogs(p.logs);
         setTotalPages(p.pagination.total_pages);
         setError(false);
         setLoading(false);
@@ -88,7 +83,7 @@ export function useRecentLogs(pageSize = 20) {
     return () => ctrl.abort();
   }, [page, pageSize]);
 
-  const loadMore = useCallback(() => setPage((p) => p + 1), []);
+  const goTo = useCallback((p: number) => setPage(Math.max(1, p)), []);
 
-  return { logs, loading, error, hasMore: page < totalPages, loadMore };
+  return { logs, page, totalPages, loading, error, goTo };
 }
